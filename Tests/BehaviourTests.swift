@@ -17,6 +17,12 @@ class BehaviourTests: XCTestCase {
         var shortFormHeight: PanModalHeight { return height }
         var longFormHeight: PanModalHeight { return height }
 
+        // These have to be here. What a subclass adds to a protocol with defaults is not seen
+        var canDismiss = true
+        var allowsDragToDismiss: Bool { return canDismiss }
+        var allowsTapToDismiss: Bool { return canDismiss }
+        var dragIndicatorBackgroundColor: UIColor { return .green }
+
         override func viewDidLoad() {
             super.viewDidLoad()
             view.backgroundColor = .green
@@ -173,14 +179,27 @@ class BehaviourTests: XCTestCase {
 
     /// The drag indicator is above the modal and visible
     func testDragIndicator() {
-        class Indicator: Modal {
-            var dragIndicatorBackgroundColor: UIColor { return .green }
-        }
-        show(Indicator())
+        show(Modal())
         let image = picture("indicator")
         let edge = window.bounds.height - 300 - window.safeAreaInsets.bottom
         XCTAssertTrue(isGreen(image, window.bounds.width / 2, edge - 10))
         XCTAssertFalse(isGreen(image, window.bounds.width / 2 + 40, edge - 10))
+    }
+
+    func testVoiceOverEscape() {
+        let modal = Modal()
+        show(modal)
+        XCTAssertTrue(modal.view.superview!.accessibilityPerformEscape())
+        wait(1)
+        XCTAssertNil(root.presentedViewController)
+    }
+
+    func testVoiceOverEscapeIsNotAllowed() {
+        let modal = Modal()
+        modal.canDismiss = false
+        show(modal)
+        XCTAssertFalse(modal.view.superview!.accessibilityPerformEscape())
+        XCTAssertNotNil(root.presentedViewController)
     }
 
     func testPresentedTwice() {

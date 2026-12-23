@@ -126,7 +126,17 @@ open class PanModalPresentationController: UIPresentationController {
      */
     private lazy var panContainerView: PanContainerView = {
         let frame = containerView?.frame ?? .zero
-        return PanContainerView(presentedView: presentedViewController.view, frame: frame)
+        let view = PanContainerView(presentedView: presentedViewController.view, frame: frame)
+        view.didPerformEscape = { [weak self] in
+            guard
+                let presentable = self?.presentable,
+                presentable.allowsDragToDismiss || presentable.allowsTapToDismiss
+                else { return false }
+
+            self?.presentedViewController.dismiss(animated: true)
+            return true
+        }
+        return view
     }()
 
     /**
