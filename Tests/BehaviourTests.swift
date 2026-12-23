@@ -28,6 +28,13 @@ class BehaviourTests: XCTestCase {
             view.backgroundColor = .green
         }
 
+        var layouts = 0
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            layouts += 1
+        }
+
         func fill(_ height: CGFloat = 200) {
             let box = UIView()
             box.translatesAutoresizingMaskIntoConstraints = false
@@ -175,6 +182,8 @@ class BehaviourTests: XCTestCase {
         _ = picture("intrinsic-after")
         XCTAssertEqual(before, top(modal), accuracy: 1)
         XCTAssertEqual(before, window.bounds.height - 200 - window.safeAreaInsets.bottom, accuracy: 1)
+        // Measuring must not cause a new layout again and again
+        XCTAssertLessThan(modal.layouts, 40)
     }
 
     /// The drag indicator is above the modal and visible

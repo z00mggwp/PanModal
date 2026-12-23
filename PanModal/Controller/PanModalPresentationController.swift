@@ -72,6 +72,11 @@ open class PanModalPresentationController: UIPresentationController {
      */
     private var scrollObserver: NSKeyValueObservation?
 
+    /**
+     Whether the modal moves in from the bottom, or is just there
+     */
+    private var isPresentationAnimated = true
+
     // store the y positions so we don't have to keep re-calculating
 
     /**
@@ -156,6 +161,18 @@ open class PanModalPresentationController: UIPresentationController {
         return panContainerView
     }
 
+    /**
+     Where the presented view belongs. Without an animation nobody else moves it there
+     */
+    override public var frameOfPresentedViewInContainerView: CGRect {
+        guard
+            let containerView = containerView,
+            let layoutPresentable = presentedViewController as? PanModalPresentable.LayoutType
+            else { return super.frameOfPresentedViewInContainerView }
+
+        return CGRect(origin: CGPoint(x: 0, y: layoutPresentable.shortFormYPos), size: containerView.bounds.size)
+    }
+
     // MARK: - Gesture Recognizers
 
     /**
@@ -196,6 +213,8 @@ open class PanModalPresentationController: UIPresentationController {
         layoutPresentedView(in: containerView)
         configureScrollViewInsets()
 
+        isPresentationAnimated = presentedViewController.transitionCoordinator?.isAnimated ?? false
+
         guard let coordinator = presentedViewController.transitionCoordinator else {
             backgroundView.dimState = .max
             return
@@ -208,7 +227,12 @@ open class PanModalPresentationController: UIPresentationController {
     }
 
     override public func presentationTransitionDidEnd(_ completed: Bool) {
-        if completed { return }
+        if completed {
+            if !isPresentationAnimated {
+                adjust(toYPosition: shortFormYPosition)
+            }
+            return
+        }
 
         backgroundView.removeFromSuperview()
     }
