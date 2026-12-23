@@ -2,13 +2,14 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    name: iOS ${{ matrix.ios }}, Xcode ${{ matrix.xcode }}
+    name: iOS ${{ matrix.ios }}, Xcode ${{ matrix.xcode }}, ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { runner: macos-15-intel, xcode: '16.4', ios: '18', phone: 'iPhone 16' }
+          - { runner: macos-15, xcode: '16.4', ios: '18', phone: 'iPhone 16' }
           - { runner: macos-26-intel, xcode: '26.6', ios: '26', phone: 'iPhone 17' }
     steps:
       - uses: actions/checkout@v4
@@ -25,4 +26,4 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*PanModal|Test Case.*(passed|failed)|Executed|FAILED|SUCCEEDED|OS:"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'shots-${{ matrix.xcode }}', path: shots }
+        with: { name: 'shots-${{ matrix.runner }}', path: shots }
