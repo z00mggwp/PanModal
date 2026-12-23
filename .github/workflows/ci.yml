@@ -2,24 +2,28 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    name: iOS ${{ matrix.ios }}
+    name: iOS ${{ matrix.ios }}, Xcode ${{ matrix.xcode }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-15-intel, xcode: '16.4', ios: '18.5', phone: 'iPhone 16' }
-          - { runner: macos-15-intel, xcode: '26.0.1', ios: '26.0.1', phone: 'iPhone 17' }
-          - { runner: macos-26-intel, xcode: '26.5', ios: '26.5', phone: 'iPhone 17' }
+          - { runner: macos-15-intel, xcode: '16.4', ios: '18', phone: 'iPhone 16' }
+          - { runner: macos-26-intel, xcode: '26.0.1', ios: '26', phone: 'iPhone 17' }
+          - { runner: macos-26-intel, xcode: '26.6', ios: '26', phone: 'iPhone 17' }
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
           mkdir shots
+          xcrun simctl list runtimes available; xcrun simctl list devices available | head -40
+          # The newest iOS of this kind, and a phone of its own
+          runtime=$(xcrun simctl list runtimes available | sed -n 's/.* \(com.apple.CoreSimulator.SimRuntime.iOS-${{ matrix.ios }}-[0-9-]*\).*/\1/p' | tail -1)
+          phone=$(xcrun simctl create test "${{ matrix.phone }}" "$runtime")
           set -o pipefail
           TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project PanModalDemo.xcodeproj -scheme PanModalDemo \
-            -destination "platform=iOS Simulator,OS=${{ matrix.ios }},name=${{ matrix.phone }}" \
+            -destination "id=$phone" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*PanModal|Test Case.*(passed|failed)|Executed|FAILED|SUCCEEDED|OS:"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'shots-${{ matrix.ios }}', path: shots }
+        with: { name: 'shots-${{ matrix.xcode }}', path: shots }
