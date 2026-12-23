@@ -8,8 +8,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-15, xcode: '16.4', ios: '18.5', phone: 'iPhone 16' }
-          - { runner: macos-15, xcode: '26.0.1', ios: '26.0.1', phone: 'iPhone 17' }
+          - { runner: macos-15-intel, xcode: '16.4', ios: '18.5', phone: 'iPhone 16' }
+          - { runner: macos-15-intel, xcode: '26.0.1', ios: '26.0.1', phone: 'iPhone 17' }
           - { runner: macos-26, xcode: '26.5', ios: '26.5', phone: 'iPhone 17' }
     steps:
       - uses: actions/checkout@v4
