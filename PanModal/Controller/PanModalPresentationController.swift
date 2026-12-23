@@ -172,6 +172,11 @@ open class PanModalPresentationController: UIPresentationController {
         configureViewLayout()
     }
 
+    override public func containerViewDidLayoutSubviews() {
+        super.containerViewDidLayoutSubviews()
+        updateRoundedCorners()
+    }
+
     override public func presentationTransitionWillBegin() {
 
         guard let containerView = containerView
@@ -347,6 +352,14 @@ private extension PanModalPresentationController {
         containerView.addSubview(presentedView)
         containerView.addGestureRecognizer(panGestureRecognizer)
 
+        /**
+         Since iOS 17.1 the pan container view can be created before the container view is there,
+         and then it has no size. Everything below is based on its bounds
+         */
+        if panContainerView.bounds.size != containerView.bounds.size {
+            panContainerView.frame = containerView.bounds
+        }
+
         if presentable.showDragIndicator {
             addDragIndicatorView(to: presentedView)
         }
@@ -454,15 +467,13 @@ private extension PanModalPresentationController {
          Set the appropriate contentInset as the configuration within this class
          offsets it
          */
-        scrollView.contentInset.bottom = presentingViewController.bottomLayoutGuide.length
+        scrollView.contentInset.bottom = presentingViewController.view.safeAreaInsets.bottom
 
         /**
          As we adjust the bounds during `handleScrollViewTopBounce`
          we should assume that contentInsetAdjustmentBehavior will not be correct
          */
-        if #available(iOS 11.0, *) {
-            scrollView.contentInsetAdjustmentBehavior = .never
-        }
+        scrollView.contentInsetAdjustmentBehavior = .never
     }
 
 }
@@ -837,6 +848,21 @@ extension PanModalPresentationController: UIGestureRecognizerDelegate {
 private extension PanModalPresentationController {
 
     /**
+     The mask is a fixed path. If the view got another size since it was drawn,
+     a part of the modal, or all of it, would be invisible
+     */
+    func updateRoundedCorners() {
+        guard
+            presentable?.shouldRoundTopCorners == true,
+            panContainerView.superview != nil,
+            let mask = panContainerView.layer.mask,
+            mask.frame.size != panContainerView.bounds.size
+            else { return }
+
+        addRoundedCorners(to: panContainerView)
+    }
+
+    /**
      Draws top rounded corners on a given view
      We have to set a custom path for corner rounding
      because we render the dragIndicator outside of view bounds
@@ -855,6 +881,7 @@ private extension PanModalPresentationController {
 
         // Set path as a mask to display optional drag indicator view & rounded corners
         let mask = CAShapeLayer()
+        mask.frame = view.bounds
         mask.path = path.cgPath
         view.layer.mask = mask
 
