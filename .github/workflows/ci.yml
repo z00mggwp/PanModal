@@ -19,7 +19,7 @@ jobs:
           set -o pipefail
           TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project PanModalDemo.xcodeproj -scheme PanModalDemo \
             -destination "platform=iOS Simulator,OS=${{ matrix.ios }},name=${{ matrix.phone }}" \
-            IPHONEOS_DEPLOYMENT_TARGET=12.1 CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*PanModal|Test Case.*(passed|failed)|Executed|FAILED|SUCCEEDED|OS:"
+            CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*PanModal|Test Case.*(passed|failed)|Executed|FAILED|SUCCEEDED|OS:"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.ios }}', path: shots }
