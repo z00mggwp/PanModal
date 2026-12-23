@@ -2,13 +2,12 @@
 ### PanModal is an elegant and highly customizable presentation API for constructing bottom sheet modals on iOS.
 
 <p align="center">
-    <img src="https://github.com/slackhq/PanModal/raw/master/Screenshots/panModal.gif" width="30%" height="30%" alt="Screenshot Preview" />
+    <img src="Screenshots/panModal.gif" width="30%" height="30%" alt="Screenshot Preview" />
 </p>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/Platform-iOS_10+-green.svg" alt="Platform: iOS 10.0+" />
+    <img src="https://img.shields.io/badge/Platform-iOS_12+-green.svg" alt="Platform: iOS 12.0+" />
     <a href="https://developer.apple.com/swift" target="_blank"><img src="https://img.shields.io/badge/Language-Swift_5-blueviolet.svg" alt="Language: Swift 5" /></a>
-    <a href="https://cocoapods.org/pods/PanModal" target="_blank"><img src="https://img.shields.io/badge/CocoaPods-v1.0-red.svg" alt="CocoaPods compatible" /></a>
     <a href="https://github.com/Carthage/Carthage" target="_blank"><img src="https://img.shields.io/badge/Carthage-compatible-blue.svg" alt="Carthage compatible" /></a>
     <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
 </p>
@@ -24,11 +23,18 @@
   • <a href="#license">License</a>
 </p>
 
-<p align="center">
-Read our <a href="https://slack.engineering/panmodal-better-support-for-thumb-accessibility-on-slack-mobile-52b2a7596031" target="_blank">blog</a> on how Slack is getting more :thumbsup: with PanModal
+Slack archived PanModal, and since iOS 17.1 many modals stay empty: the screen gets dark and nothing comes up. This fork fixes that and works on iOS 12 to iOS 26. The API is the same, so you only change where the package comes from.
 
-Swift 4.2 support can be found on the `Swift4.2` branch.
-</p>
+## What is fixed
+
+| | Reported in |
+|---|---|
+| The modal is empty on iOS 17.1 and later, if its view was used before it is presented, or in a navigation controller | [#202](https://github.com/slackhq/PanModal/issues/202), [#215](https://github.com/slackhq/PanModal/issues/215), [#216](https://github.com/slackhq/PanModal/issues/216), [#219](https://github.com/slackhq/PanModal/issues/219) |
+| `.intrinsicHeight` is too high until the first touch | [#105](https://github.com/slackhq/PanModal/issues/105) |
+| Without an animation the modal is at the top of the screen | [#130](https://github.com/slackhq/PanModal/issues/130) |
+| VoiceOver could not close it with the escape gesture | [#174](https://github.com/slackhq/PanModal/pull/174) |
+
+The [tests](Tests/BehaviourTests.swift) present real modals in the simulator and look at the pixels.
 
 ## Features
 
@@ -38,27 +44,27 @@ Swift 4.2 support can be found on the `Swift4.2` branch.
 
 ## Compatibility
 
-PanModal requires **iOS 10+** and is compatible with **Swift 4.2** projects.
+PanModal requires **iOS 12+** and Swift 5. iOS 12 is the oldest that current Xcode versions build for.
 
 ## Installation
 
 * <a href="https://guides.cocoapods.org/using/using-cocoapods.html" target="_blank">CocoaPods</a>:
 
 ```ruby
-pod 'PanModal'
+pod 'PanModal', :git => 'https://github.com/z00mggwp/PanModal.git', :tag => '1.3.0'
 ```
 
 * <a href="https://github.com/Carthage/Carthage" target="_blank">Carthage</a>:
 
 ```ruby
-github "slackhq/PanModal"
+github "z00mggwp/PanModal"
 ```
 
 * <a href="https://swift.org/package-manager/" target="_blank">Swift Package Manager</a>:
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/slackhq/PanModal.git", .exact("1.2.6")),
+  .package(url: "https://github.com/z00mggwp/PanModal.git", from: "1.3.0"),
 ],
 ```
 
@@ -130,24 +136,22 @@ var shortFormHeight: PanModalHeight {
 
 ### Sample App
 
-Check out the [Sample App](https://github.com/slackhq/PanModal/tree/master/Sample) for more complex configurations of `PanModalPresentable`, including navigation controllers and stacked modals.
+Check out the [Sample App](Sample) for more complex configurations of `PanModalPresentable`, including navigation controllers and stacked modals.
 
 ## Documentation
 Option + click on any of PanModal's methods or notes for detailed documentation.
 
 <p align="left">
-    <img src="https://github.com/slackhq/PanModal/blob/master/Screenshots/documentation.png" width="50%" height="50%" alt="Screenshot Preview" />
+    <img src="Screenshots/documentation.png" width="50%" height="50%" alt="Screenshot Preview" />
 </p>
 
 ## Contributing
 
-We're glad to be open sourcing this library. We use it in numerous places within the slack app and expect it to be easy to use as well as modify; we've added extensive documentation within the code to support that.
-
-We will only be fixing critical bugs, thus, for any non-critical issues or feature requests we hope to be able to rely on the community using the library to add what they need. For more information, please read the [contributing guidelines](https://github.com/slackhq/PanModal/blob/master/CONTRIBUTING.md).
+Bug reports with a small view controller that shows the problem help most. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Authors
 
-[Stephen Sowole](https://github.com/ste57) • [Tosin Afolabi](https://github.com/tosinaf)
+[Stephen Sowole](https://github.com/ste57) • [Tosin Afolabi](https://github.com/tosinaf) wrote PanModal at Slack. This fork is not connected with Slack.
 
 ## License
 

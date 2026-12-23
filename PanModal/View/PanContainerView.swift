@@ -16,6 +16,16 @@ import UIKit
  */
 class PanContainerView: UIView {
 
+    /**
+     Called when a VoiceOver user makes the escape gesture (a two finger Z).
+     Returns whether the modal was dismissed
+     */
+    var didPerformEscape: (() -> Bool)?
+
+    override func accessibilityPerformEscape() -> Bool {
+        return didPerformEscape?() ?? false
+    }
+
     init(presentedView: UIView, frame: CGRect) {
         super.init(frame: frame)
         addSubview(presentedView)

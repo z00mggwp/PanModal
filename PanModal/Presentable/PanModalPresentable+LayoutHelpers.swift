@@ -100,6 +100,20 @@ extension PanModalPresentable where Self: UIViewController {
         case .contentHeightIgnoringSafeArea(let height):
             return bottomYPos - height
         case .intrinsicHeight:
+            let insets = additionalSafeAreaInsets
+            let ownInsets = view.safeAreaInsets
+            /**
+             The bottom safe area is added below. Content that is attached to the safe area has it
+             in its height already, but only as long as the view covers the screen. So take it out while measuring,
+             or the modal is too high until its next layout
+             */
+            if ownInsets.top > 0 || ownInsets.bottom > 0 {
+                additionalSafeAreaInsets.top -= ownInsets.top
+                additionalSafeAreaInsets.bottom -= ownInsets.bottom
+            }
+            defer {
+                if additionalSafeAreaInsets != insets { additionalSafeAreaInsets = insets }
+            }
             view.layoutIfNeeded()
             let targetSize = CGSize(width: (presentedVC?.containerView?.bounds ?? UIScreen.main.bounds).width,
                                     height: UIView.layoutFittingCompressedSize.height)

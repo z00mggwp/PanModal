@@ -17,9 +17,22 @@ class BehaviourTests: XCTestCase {
         var shortFormHeight: PanModalHeight { return height }
         var longFormHeight: PanModalHeight { return height }
 
+        // These have to be here. What a subclass adds to a protocol with defaults is not seen
+        var canDismiss = true
+        var allowsDragToDismiss: Bool { return canDismiss }
+        var allowsTapToDismiss: Bool { return canDismiss }
+        var dragIndicatorBackgroundColor: UIColor { return .green }
+
         override func viewDidLoad() {
             super.viewDidLoad()
             view.backgroundColor = .green
+        }
+
+        var layouts = 0
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            layouts += 1
         }
 
         func fill(_ height: CGFloat = 200) {
@@ -169,18 +182,33 @@ class BehaviourTests: XCTestCase {
         _ = picture("intrinsic-after")
         XCTAssertEqual(before, top(modal), accuracy: 1)
         XCTAssertEqual(before, window.bounds.height - 200 - window.safeAreaInsets.bottom, accuracy: 1)
+        // Measuring must not cause a new layout again and again
+        XCTAssertLessThan(modal.layouts, 40)
     }
 
     /// The drag indicator is above the modal and visible
     func testDragIndicator() {
-        class Indicator: Modal {
-            var dragIndicatorBackgroundColor: UIColor { return .green }
-        }
-        show(Indicator())
+        show(Modal())
         let image = picture("indicator")
         let edge = window.bounds.height - 300 - window.safeAreaInsets.bottom
         XCTAssertTrue(isGreen(image, window.bounds.width / 2, edge - 10))
         XCTAssertFalse(isGreen(image, window.bounds.width / 2 + 40, edge - 10))
+    }
+
+    func testVoiceOverEscape() {
+        let modal = Modal()
+        show(modal)
+        XCTAssertTrue(modal.view.superview!.accessibilityPerformEscape())
+        wait(1)
+        XCTAssertNil(root.presentedViewController)
+    }
+
+    func testVoiceOverEscapeIsNotAllowed() {
+        let modal = Modal()
+        modal.canDismiss = false
+        show(modal)
+        XCTAssertFalse(modal.view.superview!.accessibilityPerformEscape())
+        XCTAssertNotNil(root.presentedViewController)
     }
 
     func testPresentedTwice() {
