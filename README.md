@@ -1,3 +1,5 @@
+> **Note:** This fork is no longer actively maintained. The code and releases stay available.
+
 
 ### PanModal is an elegant and highly customizable presentation API for constructing bottom sheet modals on iOS.
 
